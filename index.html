@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VDA - Video Digital Assistant</title>
+    <!-- Ícones Premium FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0f0f14;
+            --surface-color: #1a1a24;
+            --text-color: #ffffff;
+            --accent-color: #ff5722;
+            --sub-text-color: #888899;
+            --border-color: #2d2d3d;
+            --nav-bottom-height: 75px;
+            --vda-blue: #00a2ff;
+            --vda-glow: rgba(0, 162, 255, 0.6);
+            --ai-purple: #8a2be2;
+            --ai-glow: rgba(138, 43, 226, 0.6);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            margin-bottom: var(--nav-bottom-height);
+        }
+
+        /* CABEÇALHO COM BOTÃO DE IA */
+        header {
+            height: 75px;
+            background-color: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .vda-logo-box {
+            width: 46px;
+            height: 46px;
+            background: linear-gradient(135deg, #0b111e 0%, #05070c 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            border: 1px solid rgba(0, 162, 255, 0.25);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 0 8px rgba(0, 162, 255, 0.1);
+        }
+
+        .vda-text-icon {
+            font-size: 15px;
+            font-weight: 900;
+            color: #ffffff;
+            background: linear-gradient(180deg, #26d0ff 0%, #0072ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px var(--vda-glow);
+        }
+
+        .app-title-block {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-main-title {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #ffffff;
+        }
+
+        .app-sub-title {
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--sub-text-color);
+            margin-top: 1px;
+        }
+
+        /* BOTÃO DA INTELIGÊNCIA ARTIFICIAL */
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ai-translate-btn {
+            background: linear-gradient(135deg, #8a2be2 0%, #4a00e0 100%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 0 12px var(--ai-glow);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .ai-translate-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 0 5px var(--ai-purple);
+        }
+
+        /* PAINEL MODAL DA IA (TRADUTOR) */
+        .ai-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.75);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .ai-modal-content {
+            background-color: var(--surface-color);
+            border: 1px solid var(--ai-purple);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 340px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .ai-modal-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .ai-modal-header h3 {
+            font-size: 16px;
+            color: #ffffff;
+        }
+
+        .lang-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 15px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: border-color 0.2s;
+        }
+
+        .lang-option:hover, .lang-option.selected {
+            border-color: var(--ai-purple);
+            background-color: rgba(138, 43, 226, 0.05);
+        }
+
+        .close-ai-btn {
+            width: 100%;
+            background: var(--border-color);
+            border: none;
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* PESQUISA */
+        .search-container {
+            padding: 12px 20px;
+            background-color: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            padding: 9px 15px;
+            border-radius: 20px;
+        }
+
+        .search-box input {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            margin-left: 10px;
+            width: 100%;
+            outline: none;
+            font-size: 14px;
+        }
+
+        /* SEÇÕES DE CONTEÚDO */
+        .content-section {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .player-container {
+            width: 100%;
+            background-color: black;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        video {
+            width: 100%;
+            max-height: 220px;
+            display: block;
+        }
+
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .media-card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .media-card i {
+            font-size: 32px;
+            color: var(--vda-blue);
+            margin-bottom: 8px;
+        }
+
+        /* INTERFACE DE DEFINIÇÕES */
+        .settings-category-title {
+            color: var(--vda-blue);
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 25px 0 10px 0;
+        }
+
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .settings-item-text {
+            flex: 1;
+            padding-right: 15px;
+        }
+
+        .settings-item-title {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .settings-item-desc {
+            font-size: 13px;
+            color: var(--sub-text-color);
+            margin-top: 3px;
+            line-height: 1.4;
+        }
+
+        .custom-checkbox {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--vda-blue);
+        }
+
+        .select-settings {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 6px 10px;
+            border-radius: 6px;
+        }
+
+        .extra-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+        }
+
+        .extra-item i {
+            font-size: 18px;
+            color: #d1d1d6;
+            width: 35px;
+        }
+
+        /* BARRA DE NAVEGAÇÃO INFERIOR */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: var(--nav-bottom-height);
+            background-color: var(--surface-color);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .bottom-nav-btn {
+            background: none;
+            border: none;
+            color: var(--sub-text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .bottom-nav-btn.active {
+            color: var(--vda-blue);
+        }
+
+        .bottom-nav-btn i {
+            font-size: 20px;
+        }
+
+        .about-box {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 30px 0 15px 0;
+        }
+
+        .offline-badge {
+            background-color: #2ecc71;
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <main>
+        <!-- TOPO DO APP COM BOTÃO DE ASSISTENTE DE IA -->
+        <header>
+            <div class="brand-container">
+                <div class="vda-logo-box">
+                    <div class="vda-text-icon">VDA</div>
+                </div>
+                <div class="app-title-block">
+                    <span class="app-main-title">VDA</span>
+                    <span class="app-sub-title" id="txt-subtitle">Vídeo Digital Assistant</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="ai-translate-btn" onclick="toggleAiModal()">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i><span>IA Tradutor</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- PESQUISA -->
+        <div class="search-container">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass" style="color: var(--sub-text-color)"></i>
+                <input type="text" id="searchBar" placeholder="Pesquisar..." onkeyup="filterContent()">
+            </div>
+        </div>
+
+        <!-- 1. ABA DE VÍDEO -->
+        <section id="video-tab" class="content-section active">
+            <div class="player-container">
+                <video id="videoPlayer" controls></video>
+            </div>
+            <h3 style="margin-bottom: 12px;"><i class="fa-solid fa-video" style="color:var(--vda-blue)"></i> <span id="txt-videos-phone">Vídeos no Telefone</span></h3>
+            <div class="media-grid" id="phoneVideosGrid"></div>
+        </section>
+
+        <!-- 2. ABA DE ÁUDIO -->
+        <section id="audio-tab" class="content-section">
+            <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-music" style="color:var(--vda-blue)"></i> <span id="txt-audios-phone">Músicas no Telefone</span></h3>
+            <div class="media-grid" id="phoneAudiosGrid"></div>
+        </section>
+
+        <!-- 3. ABA DE EXPLORAR -->
+        <section id="explore-tab" class="content-section">
+            <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-folder-tree" style="color:var(--vda-blue)"></i> <span id="txt-device-folders">Pastas do Dispositivo</span></h3>
+            <div class="media-grid">
+                <div class="media-card"><i class="fa-solid fa-folder" style="color: #f1c40f;"></i><h4>Downloads</h4></div>
+                <div class="media-card"><i class="fa-solid fa-folder" style="color: #f1c40f;"></i><h4>DCIM (Câmara)</h4></div>
+                <div class="media-card"><i class="fa-solid fa-folder" style="color: #f1c40f;"></i><h4>Music</h4></div>
+            </div>
+        </section>
+
+        <!-- 4. ABA DE LISTA DE REPRODUÇÃO -->
+        <section id="playlist-tab" class="content-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3><i class="fa-solid fa-list-ul" style="color:var(--vda-blue)"></i> <span id="txt-played-history">Vídeos Reproduzidos</span></h3>
+            </div>
+            <div id="playlistHistoryContainer"></div>
+        </section>
+
+        <!-- 5. ABA MAIS (+) DEFINIÇÕES -->
+        <section id="more-tab" class="content-section">
+            
+            <div class="settings-category-title" id="cat-mediateca">Mediateca</div>
+            <div class="settings-item">
+                <div class="settings-item-text">
+                    <div class="settings-item-title" id="title-folders">Pastas de mediateca</div>
+                    <div class="settings-item-desc" id="desc-folders">Selecione as diretorias para incluir na mediateca</div>
+                </div>
+            </div>
+
+            <div class="settings-category-title" id="cat-history">Histórico</div>
+            <div class="settings-item">
+                <div class="settings-item-text">
+                    <div class="settings-item-title" id="title-hist-rep">Histórico de reprodução</div>
+                    <div class="settings-item-desc" id="desc-hist-rep">Guardar todos os ficheiros reproduzidos na secção do 'Histórico'</div>
+                </div>
+                <input type="checkbox" class="custom-checkbox" checked id="historyGeneralCheck">
+            </div>
+
+            <div class="settings-category-title" id="cat-extra">Definições extra</div>
+
+            <div class="extra-item"><i class="fa-solid fa-palette"></i><div class="extra-item-title" id="ext-interface">Interface</div></div>
+            <div class="extra-item"><i class="fa-solid fa-clapperboard"></i><div class="extra-item-title" id="ext-video">Vídeo</div></div>
+            <div class="extra-item"><i class="fa-solid fa-closed-captioning"></i><div class="extra-item-title" id="ext-subs">Legendas</div></div>
+            <div class="extra-item"><i class="fa-solid fa-music"></i><div class="extra-item-title" id="ext-audio">Áudio</div></div>
+            <div class="extra-item"><i class="fa-solid fa-sliders"></i><div class="extra-item-title" id="ext-eq">Equalizador</div></div>
+            <div class="extra-item"><i class="fa-solid fa-car"></i><div class="extra-item-title" id="ext-car">Android Auto</div></div>
+
+            <div class="about-box">
+                <h4><i class="fa-solid fa-circle-info"></i> <span id="txt-engine-status">Estado do Motor</span></h4>
+                <p style="font-size: 13px; margin-top: 5px; color:#aaa;">
+                    <strong>Proprietário:</strong> Paulo Miguel Sebastião Bartolomeu <br>
+                    <span class="offline-badge">OFFLINE AI ACTIVE</span>
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- PAINEL MODAL DA IA TRADUTORA -->
+    <div class="ai-modal" id="aiModal">
+        <div class="ai-modal-content">
+            <div class="ai-modal-header">
+                <i class="fa-solid fa-brain" style="color: var(--ai-purple); font-size: 20px;"></i>
+                <h3>IA Tradutor Multilingue</h3>
+            </div>
+            <p style="font-size: 13px; color: var(--sub-text-color); margin-bottom: 15px;">Selecione o idioma. A IA local vai reconfigurar toda a interface imediatamente.</p>
+            
+            <div class="lang-option" onclick="translateInterface('pt')"><span>Português</span><i class="fa-solid fa-check" style="color:var(--ai-purple)"></i></div>
+            <div class="lang-option" onclick="translateInterface('en')"><span>English (Inglês)</span></div>
+            <div class="lang-option" onclick="translateInterface('es')"><span>Español (Espanhol)</span></div>
+            <div class="lang-option" onclick="translateInterface('fr')"><span>Français (Francês)</span></div>
+            <div class="lang-option" onclick="translateInterface('de')"><span>Deutsch (Alemão)</span></div>
+
+            <button class="close-ai-btn" onclick="toggleAiModal()">Fechar Janela</button>
+        </div>
+    </div>
+
+    <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
+    <div class="bottom-nav">
+        <button class="bottom-nav-btn active" id="nav-video" onclick="switchTab('video-tab', 'nav-video')">
+            <i class="fa-solid fa-video"></i><span id="lbl-nav-video">Vídeo</span>
+        </button>
+        <button class="bottom-nav-btn" id="nav-audio" onclick="switchTab('audio-tab', 'nav-audio')">
+            <i class="fa-solid fa-music"></i><span id="lbl-nav-audio">Áudio</span>
+        </button>
+        <button class="bottom-nav-btn" id="nav-explore" onclick="switchTab('explore-tab', 'nav-explore')">
+            <i class="fa-solid fa-folder-open"></i><span id="lbl-nav-explore">Explorar</span>
+        </button>
+        <button class="bottom-nav-btn" id="nav-playlist" onclick="switchTab('playlist-tab', 'nav-playlist')">
+            <i class="fa-solid fa-list-ul"></i><span id="lbl-nav-list">Lista</span>
+        </button>
+        <button class="bottom-nav-btn" id="nav-more" onclick="switchTab('more-tab', 'nav-more')">
+            <i class="fa-solid fa-gear"></i><span id="lbl-nav-more">Mais (+)</span>
+        </button>
+    </div>
+
+    <script>
+        const translations = {
+            pt: {
+                subtitle: "Vídeo Digital Assistant", videosPhone: "Vídeos no Telefone", audiosPhone: "Músicas no Telefone",
+                deviceFolders: "Pastas do Dispositivo", playedHistory: "Vídeos Reproduzidos", catMediateca: "Mediateca",
+                titleFolders: "Pastas de mediateca", descFolders: "Selecione as diretorias para incluir na mediateca",
+                catHistory: "Histórico", titleHistRep: "Histórico de reprodução", descHistRep: "Guardar todos os ficheiros reproduzidos na secção do 'Histórico'",
+                catExtra: "Definições extra", extInterface: "Interface", extVideo: "Vídeo", extSubs: "Legendas",
+                extAudio: "Áudio", extEq: "Equalizador", extCar: "Android Auto", engineStatus: "Estado do Motor",
+                navVideo: "Vídeo", navAudio: "Áudio", navExplore: "Explorar", navList: "Lista", navMore: "Mais (+)"
+            },
+            en: {
+                subtitle: "Digital Video Assistant", videosPhone: "Videos on Phone", audiosPhone: "Music on Phone",
+                deviceFolders: "Device Folders", playedHistory: "Played Videos", catMediateca: "Media Library",
+                titleFolders: "Library Folders", descFolders: "Select directories to include in the media library",
+                catHistory: "History", titleHistRep: "Playback History", descHistRep: "Save all played files in the History section",
+                catExtra: "Extra Settings", extInterface: "Interface", extVideo: "Video", extSubs: "Subtitles",
+                extAudio: "Audio", extEq: "Equalizer", extCar: "Android Auto", engineStatus: "Engine Status",
+                navVideo: "Video", navAudio: "Audio", navExplore: "Explore", navList: "Playlist", navMore: "More (+)"
+            },
+            es: {
+                subtitle: "Asistente de Video Digital", videosPhone: "Videos en el Teléfono", audiosPhone: "Música en el Teléfono",
+                deviceFolders: "Carpetas del Dispositivo", playedHistory: "Videos Reproducidos", catMediateca: "Mediateca",
+                titleFolders: "Carpetas de mediateca", descFolders: "Seleccione los directorios para incluir en la mediatreca",
+                catHistory: "Historial", titleHistRep: "Historial de reproducción", descHistRep: "Guardar todos los archivos reproducidos en la sección 'Historial'",
+                catExtra: "Ajustes Extra", extInterface: "Interfaz", extVideo: "Video", extSubs: "Subtítulos",
+                extAudio: "Audio", extEq: "Ecualizador", extCar: "Android Auto", engineStatus: "Estado del Motor",
+                navVideo: "Video", navAudio: "Audio", navExplore: "Explorar", navList: "Lista", navMore: "Más (+)"
+            },
+            fr: {
+                subtitle: "Assistant Vidéo Numérique", videosPhone: "Vidéos sur le Téléphone", audiosPhone: "Musique sur le Téléphone",
+                deviceFolders: "Dossiers de l'appareil", playedHistory: "Vidéos lues", catMediateca: "Médiathèque",
+                titleFolders: "Dossiers de la médiathèque", descFolders: "Sélectionnez les répertoires à inclure dans la médiathèque",
+                catHistory: "Historique", titleHistRep: "Historique de lecture", descHistRep: "Enregistrer tous les fichiers lus dans la section 'Historique'",
+                catExtra: "Paramètres Supplémentaires", extInterface: "Interface", extVideo: "Vidéo", extSubs: "Sous-titres",
+                extAudio: "Audio", extEq: "Égaliseur", extCar: "Android Auto", engineStatus: "Statut du Moteur",
+                navVideo: "Vidéo", navAudio: "Audio", navExplore: "Explorer", navList: "Liste", navMore: "Plus (+)"
+            },
+            de: {
+                subtitle: "Digitaler Video-Assistent", videosPhone: "Videos auf dem Telefon", audiosPhone: "Musik auf dem Telefon",
+                deviceFolders: "Geräteordner", playedHistory: "Wiedergegebene Videos", catMediateca: "Medienbibliothek",
+                titleFolders: "Bibliotheksordner", descFolders: "Wählen Sie Verzeichnisse aus, die in die Medienbibliothek aufgenommen werden sollen",
+                catHistory: "Verlauf", titleHistRep: "Wiedergabeverlauf", descHistRep: "Alle wiedergegebenen Dateien im Bereich 'Verlauf' speichern",
+                catExtra: "Zusätzliche Einstellungen", extInterface: "Benutzeroberfläche", extVideo: "Video", extSubs: "Untertitel",
+                extAudio: "Audio", extEq: "Equalizer", extCar: "Android Auto", engineStatus: "Motorstatus",
+                navVideo: "Video", navAudio: "Audio", navExplore: "Entdecken", navList: "Liste", navMore: "Mehr (+)"
+            }
+        };
+
+        const phoneStorage = {
+            videos: [
+                { id: 1, title: "Filme Acção Internacional.mp4", duration: "02:14:05" },
+                { id: 2, title: "K-Drama Thriller - Ep 01.mp4", duration: "00:58:20" }
+            ],
+            audios: [
+                { id: 101, title: "Txio Lizer - Ela Já Quer.mp3", duration: "03:45" },
+                { id: 102, title: "Txio Lizer - Quando tão li tocar.mp3", duration: "04:12" }
+            ]
+        };
+
+        let playedVideosHistory = [];
+
+        window.onload = function() {
+            renderPhoneContent();
+            renderPlaylistHistory();
+        };
+
+        function toggleAiModal() {
+            const modal = document.getElementById('aiModal');
+            modal.style.display = (modal.style.display === 'flex') ? 'none' : 'flex';
+        }
+
+        function translateInterface(lang) {
+            const data = translations[lang];
+            if (!data) return;
+
+            document.getElementById('txt-subtitle').innerText = data.subtitle;
+            document.getElementById('txt-videos-phone').innerText = data.videosPhone;
+            document.getElementById('txt-audios-phone').innerText = data.audiosPhone;
+            document.getElementById('txt-device-folders').innerText = data.deviceFolders;
+            document.getElementById('txt-played-history').innerText = data.playedHistory;
+            document.getElementById('cat-mediateca').innerText = data.catMediateca;
+            document.getElementById('title-folders').innerText = data.titleFolders;
+            document.getElementById('desc-folders').innerText = data.descFolders;
+            document.getElementById('cat-history').innerText = data.catHistory;
+            document.getElementById('title-hist-rep').innerText = data.titleHistRep;
+            document.getElementById('desc-hist-rep').innerText = data.descHistRep;
+            document.getElementById('cat-extra').innerText = data.catExtra;
+            document.getElementById('ext-interface').innerText = data.extInterface;
+            document.getElementById('ext-video').innerText = data.extVideo;
+            document.getElementById('ext-subs').innerText = data.extSubs;
+            document.getElementById('ext-audio').innerText = data.extAudio;
+            document.getElementById('ext-eq').innerText = data.extEq;
+            document.getElementById('ext-car').innerText = data.extCar;
+            document.getElementById('txt-engine-status').innerText = data.engineStatus;
+            
+            document.getElementById('lbl-nav-video').innerText = data.navVideo;
+            document.getElementById('lbl-nav-audio').innerText = data.navAudio;
+            document.getElementById('lbl-nav-explore').innerText = data.navExplore;
+            document.getElementById('lbl-nav-list').innerText = data.navList;
+            document.getElementById('lbl-nav-more').innerText = data.navMore;
+
+            document.querySelectorAll('.lang-option').forEach(opt => opt.classList.remove('selected'));
+            if(event && event.currentTarget) {
+                event.currentTarget.classList.add('selected');
+            }
+
+            setTimeout(() => { toggleAiModal(); }, 400);
+        }
+
+        function switchTab(sectionId, btnId) {
+            document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.bottom-nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            document.getElementById(btnId).classList.add('active');
+        }
+
+        function renderPhoneContent() {
+            const videoGrid = document.getElementById('phoneVideosGrid');
+            const audioGrid = document.getElementById('phoneAudiosGrid');
+
+            videoGrid.innerHTML = '';
+            phoneStorage.videos.forEach(video => {
+                const card = document.createElement('div');
+                card.className = 'media-card';
+                card.innerHTML = `<i class="fa-solid fa-video"></i><h4>${video.title}</h4><p>${video.duration}</p>`;
+                card.onclick = () => playVideoInApp(video);
+                videoGrid.appendChild(card);
+            });
+
+            audioGrid.innerHTML = '';
+            phoneStorage.audios.forEach(audio => {
+                const card = document.createElement('div');
+                card.className = 'media-card';
+                card.innerHTML = `<i class="fa-solid fa-music" style="color:#00a2ff"></i><h4>${audio.title}</h4><p>${audio.duration}</p>`;
+                card.onclick = () => alert(`Modo Offline - A reproduzir áudio local: ${audio.title}`);
+                audioGrid.appendChild(card);
+            });
+        }
+
+        function playVideoInApp(video) {
+            alert(`A iniciar ficheiro local: ${video.title}`);
+            switchTab('video-tab', 'nav-video');
+            
+            if (document.getElementById('historyGeneralCheck').checked) {
+                if (!playedVideosHistory.some(item => item.id === video.id)) {
+                    playedVideosHistory.unshift(video);
+                    renderPlaylistHistory();
+                }
+            }
+        }
+
+        function renderPlaylistHistory() {
+            const container = document.getElementById('playlistHistoryContainer');
+            container.innerHTML = '';
+            if (playedVideosHistory.length === 0) {
+                container.innerHTML = `<p style="color:#666; font-size:13px; text-align:center; padding:30px;">Nenhum ficheiro no histórico local.</p>`;
+                return;
+            }
+            playedVideosHistory.forEach(video => {
+                const item = document.createElement('div');
+                item.className = 'settings-item';
+                item.innerHTML = `
+                    <div style="flex:1;"><h4 style="font-size:14px;">${video.title}</h4></div>
+                    <button onclick="playVideoInApp(${JSON.stringify(video).replace(/"/g, '&quot;')})" style="background:var(--vda-blue); border:none; color:white; padding:6px 12px; border-radius:5px; cursor:pointer; font-size:12px;">Reassistir</button>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function filterContent() {
+            const query = document.getElementById('searchBar').value.toLowerCase();
+            document.querySelectorAll('.media-card').forEach(card => {
+                const text = card.querySelector('h4').innerText.toLowerCase();
+                card.style.display = text.includes(query) ? 'block' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>
